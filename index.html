@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillBridge — Peer Skill Exchange & Time-Credit Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              display: ["'Plus Jakarta Sans'", "sans-serif"],
+              monoNum: ["'Space Grotesk'", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #0b1020;
+        color: #f8fafc;
+        overflow-x: hidden;
+      }
+      h1, h2, h3, .font-display {
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+      .stat-num {
+        font-family: "Space Grotesk", sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useMemo } = React;
+
+      const STORAGE_KEY = "skillbridge_single_v1";
+
+      const INITIAL_USERS = [
+        {
+          id: "u1",
+          name: "Aarav Sharma",
+          rollNumber: "23CSE1042",
+          email: "aarav@skillbridge.edu",
+          college: "National Institute of Technology",
+          skillsToTeach: ["Python Programming", "Data Analytics"],
+          skillsToLearn: ["Web Development", "UI/UX Design"],
+        },
+        {
+          id: "u2",
+          name: "Meera Nair",
+          rollNumber: "23DES1088",
+          email: "meera@skillbridge.edu",
+          college: "School of Design & Tech",
+          skillsToTeach: ["UI/UX Design", "Graphic Design"],
+          skillsToLearn: ["Python Programming", "Java Programming"],
+        },
+        {
+          id: "u3",
+          name: "Rohan Verma",
+          rollNumber: "23CSE1105",
+          email: "rohan@skillbridge.edu",
+          college: "National Institute of Technology",
+          skillsToTeach: ["Web Development", "Java Programming"],
+          skillsToLearn: ["Data Analytics", "UI/UX Design"],
+        },
+        {
+          id: "u4",
+          name: "Ananya Iyer",
+          rollNumber: "23DAT1021",
+          email: "ananya@skillbridge.edu",
+          college: "Institute of Computing",
+          skillsToLearn: ["Web Development", "Graphic Design"],
+          skillsToTeach: ["Data Analytics", "Python Programming"],
+        },
+      ];
+
+      const INITIAL_SKILLS = [
+        {
+          id: "s1",
+          mentorId: "u1",
+          mentorName: "Aarav Sharma",
+          title: "Python Programming",
+          category: "Programming",
+          level: "Beginner",
+          duration: 60,
+          creditCost: 3,
+          rating: 4.9,
+          reviewsCount: 24,
+          description: "Hands-on Python fundamentals, functions, data structures, and problem solving.",
+          slots: ["Tomorrow • 10:00 AM", "Tomorrow • 04:00 PM", "In 2 Days • 11:00 AM"],
+        },
+        {
+          id: "s2",
+          mentorId: "u3",
+          mentorName: "Rohan Verma",
+          title: "Web Development",
+          category: "Web Development",
+          level: "Intermediate",
+          duration: 60,
+          creditCost: 4,
+          rating: 4.8,
+          reviewsCount: 19,
+          description: "Modern responsive layouts, component architecture, and state management.",
+          slots: ["Tomorrow • 02:00 PM", "In 2 Days • 05:00 PM"],
+        },
+        {
+          id: "s3",
+          mentorId: "u2",
+          mentorName: "Meera Nair",
+          title: "UI/UX Design",
+          category: "Design",
+          level: "Beginner",
+          duration: 30,
+          creditCost: 2,
+          rating: 4.9,
+          reviewsCount: 31,
+          description: "Wireframing, visual hierarchy, spacing, and accessible user interfaces.",
+          slots: ["Tomorrow • 01:00 PM", "In 3 Days • 03:00 PM"],
+        },
+        {
+          id: "s4",
+          mentorId: "u3",
+          mentorName: "Rohan Verma",
+          title: "Java Programming",
+          category: "Programming",
+          level: "Intermediate",
+          duration: 60,
+          creditCost: 3,
+          rating: 4.7,
+          reviewsCount: 15,
+          description: "OOP concepts, collections, exception handling, and clean Java coding.",
+          slots: ["In 2 Days • 09:30 AM", "In 4 Days • 04:30 PM"],
+        },
+        {
+          id: "s5",
+          mentorId: "u2",
+          mentorName: "Meera Nair",
+          title: "Graphic Design",
+          category: "Design",
+          level: "Beginner",
+          duration: 30,
+          creditCost: 2,
+          rating: 4.8,
+          reviewsCount: 17,
+          description: "Color systems, typography pairing, posters, and brand visual assets.",
+          slots: ["Tomorrow • 06:00 PM", "In 3 Days • 11:00 AM"],
+        },
+        {
+          id: "s6",
+          mentorId: "u4",
+          mentorName: "Ananya Iyer",
+          title: "Data Analytics",
+          category: "Data Science",
+          level: "Intermediate",
+          duration: 60,
+          creditCost: 4,
+          rating: 4.9,
+          reviewsCount: 22,
+          description: "Data cleaning, exploratory analysis, metrics storytelling, and chart insights.",
+          slots: ["Tomorrow • 03:00 PM", "In 2 Days • 01:30 PM"],
+        },
+      ];
+
+      function getInitialState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) return JSON.parse(saved);
+        } catch {}
+        return {
+          currentUserId: null,
+          page: "landing",
+          users: INITIAL_USERS,
+          skills: INITIAL_SKILLS,
+          bookings: [
+            {
+              id: "BK-101",
+              skillId: "s3",
+              skillTitle: "UI/UX Design",
+              mentorId: "u2",
+              mentorName: "Meera Nair",
+              learnerId: "u1",
+              learnerName: "Aarav Sharma",
+              slot: "Tomorrow • 01:00 PM",
+              duration: 30,
+              creditCost: 2,
+              status: "Booked",
+            },
+          ],
+          ledger: {
+            u1: [{ id: "TX-1", type: "Initial Balance", amount: 10, desc: "Welcome starter credits", date: "Today" }],
+            u2: [{ id: "TX-2", type: "Initial Balance", amount: 10, desc: "Welcome starter credits", date: "Today" }],
+            u3: [{ id: "TX-3", type: "Initial Balance", amount: 10, desc: "Welcome starter credits", date: "Today" }],
+            u4: [{ id: "TX-4", type: "Initial Balance", amount: 10, desc: "Welcome starter credits", date: "Today" }],
+          },
+        };
+      }
+
+      function App() {
+        const [state, setState] = useState(getInitialState);
+        const [loading, setLoading] = useState(false);
+        const [toast, setToast] = useState(null);
+        const [search, setSearch] = useState("");
+        const [category, setCategory] = useState("All");
+        const [newSkill, setNewSkill] = useState({
+          title: "",
+          category: "Programming",
+          level: "Beginner",
+          duration: 60,
+          creditCost: 3,
+          slot: "Tomorrow • 05:00 PM",
+          description: "",
+        });
+
+        useEffect(() => {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }, [state]);
+
+        const notify = (msg) => {
+          setToast(msg);
+          setTimeout(() => setToast(null), 2600);
+        };
+
+        const navigateTo = (nextPage) => {
+          setLoading(true);
+          setTimeout(() => {
+            setState((prev) => ({ ...prev, page: nextPage }));
+            setLoading(false);
+          }, 260);
+        };
+
+        const currentUser = useMemo(
+          () => state.users.find((u) => u.id === state.currentUserId) || null,
+          [state.users, state.currentUserId]
+        );
+
+        const balance = useMemo(() => {
+          if (!currentUser) return 0;
+          const entries = state.ledger[currentUser.id] || [];
+          return entries.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        }, [currentUser, state.ledger]);
+
+        const loginDemo = (userId) => {
+          setLoading(true);
+          setTimeout(() => {
+            setState((prev) => ({ ...prev, currentUserId: userId, page: "dashboard" }));
+            setLoading(false);
+            notify("Logged in to SkillBridge!");
+          }, 300);
+        };
+
+        const logout = () => {
+          setLoading(true);
+          setTimeout(() => {
+            setState((prev) => ({ ...prev, currentUserId: null, page: "landing" }));
+            setLoading(false);
+            notify("Logged out.");
+          }, 250);
+        };
+
+        const bookSkill = (skill, slot) => {
+          if (!currentUser) return navigateTo("auth");
+          if (skill.mentorId === currentUser.id) return notify("You cannot book your own skill.");
+          if (balance < skill.creditCost) return notify("Insufficient time credits!");
+
+          const bookingId = "BK-" + Math.floor(1000 + Math.random() * 9000);
+          setState((prev) => {
+            const userLedger = prev.ledger[currentUser.id] || [];
+            return {
+              ...prev,
+              skills: prev.skills.map((s) =>
+                s.id === skill.id ? { ...s, slots: s.slots.filter((sl) => sl !== slot) } : s
+              ),
+              bookings: [
+                {
+                  id: bookingId,
+                  skillId: skill.id,
+                  skillTitle: skill.title,
+                  mentorId: skill.mentorId,
+                  mentorName: skill.mentorName,
+                  learnerId: currentUser.id,
+                  learnerName: currentUser.name,
+                  slot,
+                  duration: skill.duration,
+                  creditCost: skill.creditCost,
+                  status: "Booked",
+                },
+                ...prev.bookings,
+              ],
+              ledger: {
+                ...prev.ledger,
+                [currentUser.id]: [
+                  {
+                    id: "TX-" + Date.now(),
+                    type: "Booking Deduction",
+                    amount: -skill.creditCost,
+                    desc: `Booked ${skill.title} (${bookingId})`,
+                    date: "Just now",
+                  },
+                  ...userLedger,
+                ],
+              },
+            };
+          });
+          notify(`Booked ${skill.title}! -${skill.creditCost} credits`);
+        };
+
+        const cancelBooking = (booking) => {
+          setState((prev) => {
+            const learnerLedger = prev.ledger[booking.learnerId] || [];
+            return {
+              ...prev,
+              bookings: prev.bookings.map((b) =>
+                b.id === booking.id ? { ...b, status: "Cancelled" } : b
+              ),
+              skills: prev.skills.map((s) =>
+                s.id === booking.skillId ? { ...s, slots: [...s.slots, booking.slot] } : s
+              ),
+              ledger: {
+                ...prev.ledger,
+                [booking.learnerId]: [
+                  {
+                    id: "TX-" + Date.now(),
+                    type: "Full Refund",
+                    amount: booking.creditCost,
+                    desc: `Refund for ${booking.skillTitle} (${booking.id})`,
+                    date: "Just now",
+                  },
+                  ...learnerLedger,
+                ],
+              },
+            };
+          });
+          notify(`Cancelled ${booking.id}. +${booking.creditCost} credits refunded`);
+        };
+
+        const completeBooking = (booking) => {
+          setState((prev) => {
+            const mentorLedger = prev.ledger[booking.mentorId] || [];
+            return {
+              ...prev,
+              bookings: prev.bookings.map((b) =>
+                b.id === booking.id ? { ...b, status: "Completed" } : b
+              ),
+              ledger: {
+                ...prev.ledger,
+                [booking.mentorId]: [
+                  {
+                    id: "TX-" + Date.now(),
+                    type: "Teaching Earning",
+                    amount: booking.creditCost,
+                    desc: `Taught ${booking.skillTitle} (${booking.id})`,
+                    date: "Just now",
+                  },
+                  ...mentorLedger,
+                ],
+              },
+            };
+          });
+          notify(`Completed ${booking.id}! Mentor earned +${booking.creditCost} credits`);
+        };
+
+        const addSkillOffer = (e) => {
+          e.preventDefault();
+          if (!currentUser || !newSkill.title.trim()) return;
+          const created = {
+            id: "s-" + Date.now(),
+            mentorId: currentUser.id,
+            mentorName: currentUser.name,
+            title: newSkill.title.trim(),
+            category: newSkill.category,
+            level: newSkill.level,
+            duration: Number(newSkill.duration),
+            creditCost: Number(newSkill.creditCost),
+            rating: 5.0,
+            reviewsCount: 1,
+            description: newSkill.description.trim() || "Peer mentoring session on SkillBridge.",
+            slots: [newSkill.slot.trim() || "Tomorrow • 05:00 PM"],
+          };
+          setState((prev) => ({ ...prev, skills: [created, ...prev.skills] }));
+          setNewSkill({
+            title: "",
+            category: "Programming",
+            level: "Beginner",
+            duration: 60,
+            creditCost: 3,
+            slot: "Tomorrow • 05:00 PM",
+            description: "",
+          });
+          notify("New skill offer published!");
+        };
+
+        const filteredSkills = state.skills.filter((s) => {
+          const matchesSearch =
+            s.title.toLowerCase().includes(search.toLowerCase()) ||
+            s.mentorName.toLowerCase().includes(search.toLowerCase());
+          const matchesCat = category === "All" || s.category === category;
+          return matchesSearch && matchesCat;
+        });
+
+        const myBookings = currentUser
+          ? state.bookings.filter((b) => b.learnerId === currentUser.id)
+          : [];
+        const incomingBookings = currentUser
+          ? state.bookings.filter((b) => b.mentorId === currentUser.id)
+          : [];
+
+        return (
+          <div className="min-h-screen bg-[#0B1020] text-[#F8FAFC] flex flex-col">
+            {loading && (
+              <div className="fixed inset-0 z-50 bg-[#0B1020]/80 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+                <div className="w-10 h-10 rounded-full border-4 border-violet-500/30 border-t-violet-400 animate-spin" />
+                <p className="text-sm text-slate-300 font-medium">Processing SkillBridge...</p>
+              </div>
+            )}
+
+            {toast && (
+              <div className="fixed bottom-5 right-5 z-50 bg-[#1C2740] border border-violet-500/40 px-4 py-3 rounded-xl shadow-xl text-sm font-medium">
+                {toast}
+              </div>
+            )}
+
+            {/* Top Header */}
+            <header className="sticky top-0 z-30 bg-[#111827]/95 backdrop-blur border-b border-slate-800 px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+              <button
+                onClick={() => navigateTo(currentUser ? "dashboard" : "landing")}
+                className="flex items-center gap-2.5 text-left"
+              >
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 flex items-center justify-center font-bold text-white shadow">
+                  SB
+                </div>
+                <div>
+                  <span className="font-display font-bold text-lg tracking-tight">SkillBridge</span>
+                  <span className="hidden sm:inline-block ml-2 text-xs text-cyan-400">
+                    Roll: 23CSE1042
+                  </span>
+                </div>
+              </button>
+
+              <nav className="flex items-center gap-2 md:gap-4 text-sm">
+                <button
+                  onClick={() => navigateTo("landing")}
+                  className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70"
+                >
+                  Home
+                </button>
+                <button
+                  onClick={() => navigateTo("marketplace")}
+                  className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70"
+                >
+                  Explore
+                </button>
+                {currentUser ? (
+                  <>
+                    <button
+                      onClick={() => navigateTo("dashboard")}
+                      className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70"
+                    >
+                      Dashboard
+                    </button>
+                    <button
+                      onClick={() => navigateTo("sessions")}
+                      className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70"
+                    >
+                      Sessions
+                    </button>
+                    <button
+                      onClick={() => navigateTo("mentor")}
+                      className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70"
+                    >
+                      Mentor Desk
+                    </button>
+                    <span className="stat-num px-3 py-1 rounded-full bg-violet-600/20 border border-violet-500/40 text-violet-300 font-semibold">
+                      {balance} Credits
+                    </span>
+                    <button
+                      onClick={logout}
+                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
+                    >
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    onClick={() => navigateTo("auth")}
+                    className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-cyan-600 hover:opacity-95 font-medium text-white"
+                  >
+                    Login / Demo
+                  </button>
+                )}
+              </nav>
+            </header>
+
+            {/* Main Content */}
+            <main className="flex-1 max-w-6xl w-full mx-auto px-4 md:px-8 py-8">
+              {state.page === "landing" && (
+                <section className="space-y-12">
+                  <div className="rounded-3xl bg-gradient-to-br from-[#151D30] to-[#1C2740] border border-slate-800 p-8 md:p-12">
+                    <p className="text-xs uppercase tracking-wider text-cyan-400 font-semibold mb-3">
+                      Peer Skill Exchange • Student Roll No: 23CSE1042
+                    </p>
+                    <h1 className="font-display text-3xl md:text-5xl font-extrabold leading-tight max-w-3xl">
+                      Learn Together. Grow Together.
+                    </h1>
+                    <p className="mt-4 text-slate-300 max-w-2xl text-base md:text-lg">
+                      Exchange your skills, share your knowledge, and earn time credits without using real money. Every student starts with 10 credits.
+                    </p>
+                    <div className="mt-7 flex flex-wrap gap-3">
+                      <button
+                        onClick={() => navigateTo("marketplace")}
+                        className="px-5 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 font-semibold text-white"
+                      >
+                        Explore Skills
+                      </button>
+                      <button
+                        onClick={() => navigateTo("auth")}
+                        className="px-5 py-3 rounded-xl bg-[#0B1020]/80 border border-slate-700 hover:border-violet-500 font-semibold"
+                      >
+                        Start Teaching (Demo Login)
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {[
+                      ["1,240+", "Active Learners"],
+                      ["68", "Skills Available"],
+                      ["940+", "Sessions Completed"],
+                      ["3,820", "Credits Exchanged"],
+                    ].map(([num, label]) => (
+                      <div key={label} className="bg-[#151D30] border border-slate-800 rounded-2xl p-5">
+                        <div className="stat-num text-2xl md:text-3xl font-bold text-cyan-400">{num}</div>
+                        <div className="text-xs text-slate-400 mt-1">{label} (Sample)</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid md:grid-cols-3 gap-5">
+                    {[
+                      ["1. Discover", "Browse peer mentors across programming, design, and analytics."],
+                      ["2. Teach", "Host sessions and earn time credits when sessions complete."],
+                      ["3. Earn & Exchange", "Spend earned time credits to book new learning sessions."],
+                    ].map(([title, desc]) => (
+                      <div key={title} className="bg-[#151D30] border border-slate-800 rounded-2xl p-6">
+                        <h3 className="font-display font-bold text-lg">{title}</h3>
+                        <p className="text-sm text-slate-400 mt-2">{desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {state.page === "auth" && (
+                <section className="max-w-xl mx-auto bg-[#151D30] border border-slate-800 rounded-3xl p-7 space-y-6">
+                  <div>
+                    <h2 className="font-display text-2xl font-bold">Demo Student & Mentor Login</h2>
+                    <p className="text-sm text-slate-400 mt-1">
+                      Select any demo student account below (data persists in LocalStorage).
+                    </p>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {state.users.map((u) => (
+                      <button
+                        key={u.id}
+                        onClick={() => loginDemo(u.id)}
+                        className="text-left p-4 rounded-2xl bg-[#1C2740] border border-slate-700/70 hover:border-violet-500 transition"
+                      >
+                        <div className="font-semibold">{u.name}</div>
+                        <div className="text-xs text-cyan-400 mt-0.5">{u.rollNumber}</div>
+                        <div className="text-xs text-slate-400 mt-2">
+                          Teaches: {u.skillsToTeach.join(", ")}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {state.page === "dashboard" && currentUser && (
+                <section className="space-y-8">
+                  <div className="flex flex-wrap items-center justify-between gap-4 bg-[#151D30] border border-slate-800 rounded-2xl p-6">
+                    <div>
+                      <p className="text-xs text-cyan-400">
+                        {currentUser.name} • Roll No: {currentUser.rollNumber}
+                      </p>
+                      <h2 className="font-display text-2xl md:text-3xl font-bold mt-1">
+                        Learn Something New Today.
+                      </h2>
+                    </div>
+                    <button
+                      onClick={() => navigateTo("marketplace")}
+                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 font-semibold text-sm"
+                    >
+                      Explore Skills
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="bg-[#151D30] border border-slate-800 rounded-2xl p-5">
+                      <div className="text-xs text-slate-400">Available Credits</div>
+                      <div className="stat-num text-3xl font-bold text-violet-400 mt-1">{balance}</div>
+                    </div>
+                    <div className="bg-[#151D30] border border-slate-800 rounded-2xl p-5">
+                      <div className="text-xs text-slate-400">Active Bookings</div>
+                      <div className="stat-num text-3xl font-bold mt-1">
+                        {myBookings.filter((b) => b.status === "Booked").length}
+                      </div>
+                    </div>
+                    <div className="bg-[#151D30] border border-slate-800 rounded-2xl p-5">
+                      <div className="text-xs text-slate-400">Incoming (Mentor)</div>
+                      <div className="stat-num text-3xl font-bold text-cyan-400 mt-1">
+                        {incomingBookings.length}
+                      </div>
+                    </div>
+                    <div className="bg-[#151D30] border border-slate-800 rounded-2xl p-5">
+                      <div className="text-xs text-slate-400">Completed Sessions</div>
+                      <div className="stat-num text-3xl font-bold text-emerald-400 mt-1">
+                        {state.bookings.filter(
+                          (b) => (b.learnerId === currentUser.id || b.mentorId === currentUser.id) && b.status === "Completed"
+                        ).length}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-[#151D30] border border-slate-800 rounded-2xl p-6">
+                    <h3 className="font-display font-bold text-lg mb-3">Recent Wallet Ledger</h3>
+                    <div className="space-y-2 text-sm">
+                      {(state.ledger[currentUser.id] || []).map((tx) => (
+                        <div
+                          key={tx.id}
+                          className="flex items-center justify-between py-2 border-b border-slate-800/80 last:border-0"
+                        >
+                          <div>
+                            <span className="font-medium">{tx.desc}</span>
+                            <span className="text-xs text-slate-400 ml-2">({tx.type})</span>
+                          </div>
+                          <span
+                            className={`stat-num font-bold ${
+                              tx.amount >= 0 ? "text-emerald-400" : "text-rose-400"
+                            }`}
+                          >
+                            {tx.amount >= 0 ? `+${tx.amount}` : tx.amount}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {state.page === "marketplace" && (
+                <section className="space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <h2 className="font-display text-2xl font-bold">Skill Marketplace</h2>
+                    <div className="flex flex-wrap gap-2">
+                      <input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search skill or mentor..."
+                        className="px-3.5 py-2 rounded-xl bg-[#151D30] border border-slate-700 text-sm outline-none focus:border-violet-500"
+                      />
+                      <select
+                        value={category}
+                        onChange={(e) => setCategory(e.target.value)}
+                        className="px-3.5 py-2 rounded-xl bg-[#151D30] border border-slate-700 text-sm outline-none"
+                      >
+                        {["All", "Programming", "Web Development", "Design", "Data Science"].map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {filteredSkills.map((skill) => (
+                      <div
+                        key={skill.id}
+                        className="bg-[#151D30] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between text-xs text-cyan-400 mb-1">
+                            <span>{skill.category} • {skill.level}</span>
+                            <span className="stat-num font-bold text-violet-300">{skill.creditCost} Credits</span>
+                          </div>
+                          <h3 className="font-display font-bold text-lg">{skill.title}</h3>
+                          <p className="text-xs text-slate-400 mt-0.5">
+                            Mentor: {skill.mentorName} • {skill.duration} min • ⭐ {skill.rating}
+                          </p>
+                          <p className="text-sm text-slate-300 mt-2">{skill.description}</p>
+                        </div>
+
+                        <div className="space-y-2 pt-2 border-t border-slate-800">
+                          <div className="text-xs text-slate-400">Available Slots:</div>
+                          {skill.slots.length === 0 ? (
+                            <div className="text-xs text-rose-400">No slots available</div>
+                          ) : (
+                            <div className="flex flex-wrap gap-2">
+                              {skill.slots.map((slot) => (
+                                <button
+                                  key={slot}
+                                  onClick={() => bookSkill(skill, slot)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600 border border-violet-500/40 text-xs font-medium transition"
+                                >
+                                  Book: {slot}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {state.page === "sessions" && (
+                <section className="space-y-5">
+                  <h2 className="font-display text-2xl font-bold">My Sessions</h2>
+                  {myBookings.length === 0 ? (
+                    <p className="text-slate-400 text-sm">No sessions booked yet.</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {myBookings.map((b) => (
+                        <div
+                          key={b.id}
+                          className="bg-[#151D30] border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"
+                        >
+                          <div>
+                            <div className="font-semibold">
+                              {b.skillTitle} <span className="text-xs text-slate-400">({b.id})</span>
+                            </div>
+                            <div className="text-xs text-slate-400">
+                              Mentor: {b.mentorName} • {b.slot} • {b.creditCost} Credits
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="px-2.5 py-1 rounded-full text-xs bg-slate-800 text-cyan-300">
+                              {b.status}
+                            </span>
+                            {b.status === "Booked" && (
+                              <button
+                                onClick={() => cancelBooking(b)}
+                                className="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 border border-rose-500/40 text-xs font-medium"
+                              >
+                                Cancel & Refund
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {state.page === "mentor" && (
+                <section className="grid md:grid-cols-2 gap-6">
+                  <form
+                    onSubmit={addSkillOffer}
+                    className="bg-[#151D30] border border-slate-800 rounded-2xl p-6 space-y-4"
+                  >
+                    <h2 className="font-display text-xl font-bold">Create Skill Offer</h2>
+                    <input
+                      required
+                      value={newSkill.title}
+                      onChange={(e) => setNewSkill({ ...newSkill, title: e.target.value })}
+                      placeholder="Skill Title (e.g. React Basics)"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1020] border border-slate-700 text-sm"
+                    />
+                    <div className="grid grid-cols-2 gap-3">
+                      <select
+                        value={newSkill.category}
+                        onChange={(e) => setNewSkill({ ...newSkill, category: e.target.value })}
+                        className="px-3 py-2 rounded-xl bg-[#0B1020] border border-slate-700 text-sm"
+                      >
+                        <option>Programming</option>
+                        <option>Web Development</option>
+                        <option>Design</option>
+                        <option>Data Science</option>
+                      </select>
+                      <input
+                        type="number"
+                        min="1"
+                        max="5"
+                        value={newSkill.creditCost}
+                        onChange={(e) => setNewSkill({ ...newSkill, creditCost: e.target.value })}
+                        className="px-3 py-2 rounded-xl bg-[#0B1020] border border-slate-700 text-sm"
+                      />
+                    </div>
+                    <input
+                      value={newSkill.slot}
+                      onChange={(e) => setNewSkill({ ...newSkill, slot: e.target.value })}
+                      placeholder="Available Slot"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1020] border border-slate-700 text-sm"
+                    />
+                    <textarea
+                      value={newSkill.description}
+                      onChange={(e) => setNewSkill({ ...newSkill, description: e.target.value })}
+                      placeholder="Short session description..."
+                      rows="2"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1020] border border-slate-700 text-sm"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 font-semibold text-sm"
+                    >
+                      Publish Offer
+                    </button>
+                  </form>
+
+                  <div className="bg-[#151D30] border border-slate-800 rounded-2xl p-6 space-y-3">
+                    <h2 className="font-display text-xl font-bold">Incoming Mentor Bookings</h2>
+                    {incomingBookings.length === 0 ? (
+                      <p className="text-sm text-slate-400">No incoming bookings for your skills yet.</p>
+                    ) : (
+                      incomingBookings.map((b) => (
+                        <div
+                          key={b.id}
+                          className="p-3.5 rounded-xl bg-[#1C2740] flex items-center justify-between gap-2"
+                        >
+                          <div>
+                            <div className="text-sm font-semibold">{b.skillTitle}</div>
+                            <div className="text-xs text-slate-400">
+                              Learner: {b.learnerName} • {b.slot} • {b.status}
+                            </div>
+                          </div>
+                          {b.status === "Booked" && (
+                            <button
+                              onClick={() => completeBooking(b)}
+                              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold"
+                            >
+                              Complete (+{b.creditCost})
+                            </button>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </section>
+              )}
+            </main>
+
+            <footer className="border-t border-slate-800 py-5 px-6 text-center text-xs text-slate-400">
+              SkillBridge • Roll Number: 23CSE1042 • Peer Skill Exchange & Time-Credit Demo
+            </footer>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
